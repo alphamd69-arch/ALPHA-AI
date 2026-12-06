@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#050914">
+<title>ALPHA AI — Shahid Gurgaje</title>
+<style>
+:root{color-scheme:dark;--bg:#050914;--panel:#0b1425;--line:#1a3550;--cyan:#23d7ff;--green:#7dffbf;--muted:#9bb0c6}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#10243a 0,#050914 55%);color:#eaf7ff;font:15px system-ui,Segoe UI,sans-serif;min-height:100vh}
+.shell{max-width:900px;margin:auto;padding:18px;min-height:100vh;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:13px;padding:10px 4px 18px;border-bottom:1px solid var(--line)}
+.logo{width:48px;height:48px;border:1px solid var(--cyan);border-radius:14px;display:grid;place-items:center;color:var(--cyan);font-weight:900;font-size:20px;box-shadow:0 0 22px #23d7ff33}
+h1{font-size:21px;letter-spacing:2px;margin:0} .sub{font-size:11px;color:var(--muted);letter-spacing:1.5px;margin-top:3px}
+.status{margin-left:auto;color:var(--green);font-size:11px;border:1px solid #245b49;padding:6px 9px;border-radius:30px}
+main{flex:1;display:flex;flex-direction:column;padding:20px 0;gap:15px}
+.welcome{border:1px solid var(--line);background:#0b1425cc;border-radius:18px;padding:18px}
+.welcome h2{margin:0 0 7px;color:var(--cyan);font-size:18px}.welcome p{margin:0;color:var(--muted);line-height:1.6}
+#chat{display:flex;flex-direction:column;gap:12px}
+.msg{max-width:88%;padding:12px 14px;border-radius:15px;white-space:pre-wrap;line-height:1.55;overflow-wrap:anywhere}
+.user{align-self:flex-end;background:#12334a;border:1px solid #1c6b8c}
+.bot{align-self:flex-start;background:#0b1728;border:1px solid var(--line)}
+.bot b{color:var(--cyan)}.meta{font-size:10px;color:var(--muted);margin-bottom:5px}
+.composer{position:sticky;bottom:0;background:#050914ee;padding:12px 0 8px;border-top:1px solid var(--line)}
+.entry{display:flex;gap:8px;align-items:end;background:#0b1425;border:1px solid var(--line);border-radius:16px;padding:8px}
+textarea{flex:1;resize:none;min-height:46px;max-height:130px;background:transparent;border:0;outline:0;color:white;font:inherit;padding:10px}
+button{border:1px solid #1a7895;background:#0c3044;color:var(--cyan);border-radius:12px;padding:11px 13px;font-weight:700;cursor:pointer}
+button.primary{background:linear-gradient(135deg,#0c7897,#07516c);color:white;border:0}
+button:disabled{opacity:.45;cursor:not-allowed}.tools{display:flex;justify-content:space-between;align-items:center;margin-top:9px;gap:8px;flex-wrap:wrap}
+.tools small,footer{color:var(--muted);font-size:11px}.toolgroup{display:flex;gap:7px}
+footer{text-align:center;padding:14px 0 4px;letter-spacing:1px}
+@media(max-width:560px){.shell{padding:12px}.status{font-size:9px}.msg{max-width:94%}button{padding:10px}}
+</style>
+</head>
+<body><div class="shell">
+<header><div class="logo">A</div><div><h1>ALPHA AI</h1><div class="sub">CREATED BY SHAHID GURGAJE</div></div><div class="status">● ONLINE READY</div></header>
+<main>
+<section class="welcome"><h2>Welcome to ALPHA AI</h2><p>Your AI chat assistant. Type a message or use the microphone to talk. You can chat in Urdu, Roman Urdu, or English.</p></section>
+<div id="chat" aria-live="polite"><div class="msg bot"><div class="meta">ALPHA AI</div>Assalam-o-alaikum! Main ALPHA AI hoon. Aap mujh se Urdu, Roman Urdu ya English mein baat kar sakte hain. Kya poochna hai?</div></div>
+</main>
+<section class="composer"><div class="entry"><textarea id="prompt" placeholder="Message ALPHA AI..." rows="1"></textarea><button id="mic" title="Speak">🎙</button><button class="primary" id="send">Send</button></div>
+<div class="tools"><small id="status">Ready • Internet connection required</small><div class="toolgroup"><button id="voice">🔊 Voice: On</button><button id="clear">Clear chat</button></div></div></section>
+<footer>ALPHA AI © SHAHID GURGAJE</footer>
+</div>
+<script>
+const chat=document.getElementById('chat'), input=document.getElementById('prompt'), send=document.getElementById('send'), statusEl=document.getElementById('status');
+let history=[], voiceOn=true, busy=false;
+function add(text,who){const d=document.createElement('div');d.className='msg '+who;const m=document.createElement('div');m.className='meta';m.textContent=who==='user'?'YOU':'ALPHA AI';const t=document.createElement('div');t.textContent=text;d.append(m,t);chat.append(d);d.scrollIntoView({behavior:'smooth',block:'end'});return d}
+function speak(text){if(!voiceOn||!('speechSynthesis'in window))return;speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=/[\u0600-\u06FF]/.test(text)?'ur-PK':'en-US';speechSynthesis.speak(u)}
+async function ask(){const text=input.value.trim();if(!text||busy)return;busy=true;send.disabled=true;add(text,'user');input.value='';statusEl.textContent='ALPHA AI is thinking…';const wait=add('Soch raha hoon…','bot');
+try{history.push({role:'user',parts:[{text}]});const res=await fetch('/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({contents:history.slice(-16)})});const data=await res.json();if(!res.ok)throw new Error(data.error||'Request failed');const reply=data.reply||'Maazrat, jawab nahi mil saka.';wait.lastChild.textContent=reply;history.push({role:'model',parts:[{text:reply}]});speak(reply);statusEl.textContent='Ready';}
+catch(e){wait.lastChild.textContent='Connection issue: '+e.message;history.pop();statusEl.textContent='Check connection or setup';}
+finally{busy=false;send.disabled=false;input.focus()}}
+send.addEventListener('click',ask);input.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();ask()}});
+document.getElementById('voice').onclick=()=>{voiceOn=!voiceOn;document.getElementById('voice').textContent=voiceOn?'🔊 Voice: On':'🔇 Voice: Off'};
+document.getElementById('clear').onclick=()=>{history=[];chat.innerHTML='';add('Chat cleared. Main ALPHA AI hoon — batayein, kya madad karun?','bot')};
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
+const mic=document.getElementById('mic');
+if(SR){const rec=new SR();rec.lang='ur-PK';rec.onresult=e=>{input.value+=(input.value?' ':'')+e.results[0][0].transcript};rec.onerror=()=>statusEl.textContent='Microphone unavailable';mic.onclick=()=>{try{rec.start();statusEl.textContent='Listening…'}catch(e){}}}else{mic.disabled=true;mic.title='Voice input is not supported in this browser'}
+</script></body></html>
